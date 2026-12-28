@@ -1,73 +1,28 @@
-# Rayan Al-Balawi - Portfolio
+# RAYAN KSA — Engineering Portfolio
 
-Professional portfolio website showcasing expertise in Network Engineering, Cybersecurity, and Medical AI.
+Personal portfolio for Rayan Albalawi, focused on network and infrastructure engineering, enterprise networking, hybrid cloud and operations.
 
-## 🌐 Live Demo
+**Saudi Mind. Global Vision.**
 
-Development: `http://localhost:5173/Portfolio/`
-
-## ✨ Features
-
-- 🎨 **Network-Themed Design** - Animated network topology background with moving nodes
-- ⚡ **React + Vite** - Modern, fast development stack
-- 💫 **Smooth Animations** - Framer Motion for scroll effects
-- 🌙 **Dark Cyber Theme** - Professional tech aesthetic
-- 📱 **Fully Responsive** - Optimized for all devices
-- 🎯 **8+ Projects** - Showcasing real achievements
-- 🏆 **Hackathon Wins** - National recognition highlighted
-
-## 🛠️ Tech Stack
-
-- React 18.3
-- Vite 5.4
-- Framer Motion 11.0
-- React Icons 5.0
-- Custom CSS
-
-## 🚀 Quick Start
+## Development
 
 ```bash
-# Install dependencies
-npm install
-
-# Start development server
+npm ci
 npm run dev
-
-# Build for production
 npm run build
+npm run preview
 ```
 
-## 📂 Project Structure
+The Vite base path remains `/Portfolio/` for GitHub Pages. Publishing is separate from reviewing the source; `npm run deploy` updates the existing `gh-pages` site.
 
-```
-Portfolio/
-├── src/
-│   ├── components/       # React components
-│   ├── styles/          # CSS modules
-│   ├── App.jsx          # Main app component
-│   └── main.jsx         # Entry point
-├── assets/
-│   └── images/          # Project images
-├── package.json
-├── vite.config.js
-└── index.html
-```
+## Content & branding
 
-## 🎨 Design Highlights
+- `src/portfolioData.js`: project case studies, experience, expertise, achievements and public contact links.
+- `src/App.jsx`: accessible responsive navigation, project filtering and case-study dialogs.
+- `src/index.css` and `src/App.css`: approved RAYAN KSA brand colors and responsive layout.
+- `src/assets/brand/`: approved vector identity, locally served Space Grotesk fonts and OFL license.
+- The original project photographs remain in `assets/images/`, imported using Vite.
 
-- **Animated Network Background** - Canvas-based particle system
-- **Typing Animation** - Dynamic role display
-- **Network Orb** - 3D-style rotating rings with glow
-- **Interactive Cards** - Hover effects and animations
-- **Smooth Scroll** - Section navigation
+The Hybrid Enterprise Network Infrastructure case study is explicitly marked as in progress. The topology is a simplified logical concept, not a production network diagram. Do not add employer configurations, live addressing, credentials or restricted data to this public repository. Confirm current job title, inventory figures, achievement details and certification status before publishing.
 
-## 📧 Contact
-
-**Rayan Al-Balawi**  
-IT Graduate - Tabuk University  
-Location: Riyadh, Saudi Arabia  
-Email: rayan@example.com
-
-## 📄 License
-
-© 2025 Rayan Al-Balawi. All rights reserved.
+© Rayan Albalawi. All rights reserved.
