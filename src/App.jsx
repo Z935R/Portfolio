@@ -9,6 +9,7 @@ import rootiqImage from './assets/console/fiber.webp';
 import hospitalImage from './assets/console/hospital.webp';
 import { contacts, projects, experience, skills, achievements, leadership } from './portfolioData';
 import './App.css';
+import './Motion.css';
 
 const imageFiles = import.meta.glob('../assets/images/*', { eager: true, query: '?url', import: 'default' });
 const photo = filename => imageFiles['../assets/images/' + filename];
@@ -36,6 +37,40 @@ function ProjectVisual({project}) {
   return <div className="project-graphic plain"><Icon/><span>{project.title}</span></div>;
 }
 
+// Progressive enhancement: visible by default; animate once as cards enter view.
+function useCardMotion(deps){
+  useEffect(()=>{
+    const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+    if(motion.matches||!('IntersectionObserver' in window))return;
+    const cards=[...document.querySelectorAll('.selected-project,.project-card,.skill-card,.award-card,.leader-card,.education-panel,.field-feature,.work-scope,.contact-links>a')];
+    const observer=new IntersectionObserver(entries=>{
+      for(const entry of entries)if(entry.isIntersecting){
+        entry.target.classList.add('card-arrived');
+        observer.unobserve(entry.target);
+      }
+    },{threshold:0.08});
+    cards.forEach((card,i)=>{
+      if(card.classList.contains('card-arrived'))return;
+      card.style.setProperty('--reveal-delay',Math.min(i%3,2)*65+'ms');
+      observer.observe(card);
+    });
+    return()=>observer.disconnect();
+  },deps);
+}
+function cardTilt(e){
+  if(e.pointerType!=='mouse'||!window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches)return;
+  const card=e.target.closest('.selected-project,.project-card,.skill-card,.award-card,.leader-card');
+  if(!card)return;
+  const r=card.getBoundingClientRect();
+  card.style.setProperty('--card-rx',((.5-(e.clientY-r.top)/r.height)*6).toFixed(2)+'deg');
+  card.style.setProperty('--card-ry',(((e.clientX-r.left)/r.width-.5)*8).toFixed(2)+'deg');
+}
+function clearCardTilt(e){
+  const card=e.target.closest('.selected-project,.project-card,.skill-card,.award-card,.leader-card');
+  if(card&&(!e.relatedTarget||!card.contains(e.relatedTarget))){
+    card.style.removeProperty('--card-rx');card.style.removeProperty('--card-ry');
+  }
+}
 function App(){
   const [filter,setFilter] = useState('All');
   const [showArchive,setShowArchive] = useState(false);
@@ -43,6 +78,7 @@ function App(){
   const [menu,setMenu] = useState(false);
   const [active,setActive] = useState('');
   const [copied,setCopied] = useState(false);
+  useCardMotion([filter,showArchive]);
   const dialog=useRef(null), opener=useRef(null), copyTimer=useRef(null);
   useEffect(()=>{
     const observer=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting)setActive(e.target.id)}, {rootMargin:'-20% 0px -55% 0px',threshold:0});
@@ -64,7 +100,7 @@ function App(){
   const shown=projects.filter(p=>p.id!=='hybrid' && (filter==='All'||p.category===filter));
   const visible=showArchive||filter!=='All'?shown:shown.filter(p=>!['rootiq','phc'].includes(p.id)).slice(0,4);
   const featuredProjects=[{p:projects.find(p=>p.id==='rootiq'),image:rootiqImage,icon:FiServer},{p:projects.find(p=>p.id==='phc'),image:hospitalImage,icon:FiActivity},{p:projects[0],image:rackImage,icon:FiCloud}];
-  return <div className="site">
+  return <div className="site" onPointerMove={cardTilt} onPointerOut={clearCardTilt}>
     <a href="#main-content" className="skip">Skip to main content</a>
     <header className="site-header">
       <div className="wrap nav">
@@ -81,7 +117,7 @@ function App(){
         <div className="selected-heading"><h2>Selected projects</h2><p>Real engineering work focused on enterprise networking and infrastructure.</p></div>
         <div className="selected-projects">{featuredProjects.map(({p,image,icon:Icon})=><button key={p.id} className="selected-project" onClick={e=>openProject(p,e)} style={{'--project-image':'url('+image+')'}}><span className="selected-image"/><span className="selected-content"><Icon/><strong>{p.id==='hybrid'?'Hybrid Cloud':p.title}</strong><span>{p.sub}</span></span><span className="project-arrow"><FiArrowRight/></span></button>)}</div>
         <div className="section-heading project-section-heading"><div><h2>Project archive</h2></div><p>Explore infrastructure, innovation and academic projects.</p></div>
-        <div className="projects-toolbar"><h3>More projects</h3><div className="filters" role="group" aria-label="Filter projects">{allFilters.map(f=><button key={f} className={filter===f?'chosen':''} aria-pressed={filter===f} onClick={()=>{setFilter(f);setShowArchive(false)}}>{f}</button>)}</div></div>
+        <div className="projects-toolbar"><h3>Filter projects</h3><div className="filters" role="group" aria-label="Filter projects">{allFilters.map(f=><button key={f} className={filter===f?'chosen':''} aria-pressed={filter===f} onClick={()=>{setFilter(f);setShowArchive(false)}}>{f}</button>)}</div></div>
         <div className="project-grid">{visible.map(p=><article className="project-card" key={p.id}><ProjectVisual project={p}/><div className="project-body"><div className="project-label"><span>{p.category}</span><span>{p.status}</span></div><h3>{p.title}</h3><p>{p.sub}</p><div className="tags">{p.tags.slice(0,4).map(t=><span key={t}>{t}</span>)}</div><button className="text-link" onClick={e=>openProject(p,e)}>View project <FiArrowUpRight/></button></div></article>)}</div>
         {filter==='All'&&shown.length>4&&<button className="archive-btn" onClick={()=>setShowArchive(!showArchive)}>{showArchive?'Show fewer projects':'View all '+shown.length+' projects'} <FiChevronRight/></button>}
       </section>

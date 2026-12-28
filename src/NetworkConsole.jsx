@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { FiActivity, FiArrowRight, FiArrowUpRight, FiBriefcase, FiCloud, FiCpu, FiGlobe, FiHome, FiLayers, FiMonitor, FiMove, FiServer, FiShield, FiTerminal, FiWifi, FiAward, FiGrid, FiX } from 'react-icons/fi';
+import { useState, useRef } from 'react';
+import { FiActivity, FiArrowRight, FiArrowUpRight, FiBriefcase, FiCloud, FiCpu, FiGlobe, FiHome, FiLayers, FiMonitor, FiMove, FiServer, FiShield, FiTerminal, FiWifi, FiAward, FiGrid, FiX, FiBox } from 'react-icons/fi';
 import map from './assets/brand/saudi-map.svg';
 import skyline from './assets/console/riyadh.webp';
 import racks from './assets/console/racks.webp';
@@ -30,15 +30,24 @@ function SiteNode({id,label,image,children,active,onChoose}){
 }
 export default function NetworkConsole({onExplore,activeSection}){
  const [node,setNode]=useState('overview');
+ const [depth,setDepth]=useState(false);
+ const canvas=useRef(null);
+ function resetTilt(){canvas.current?.style.removeProperty('--tilt-x');canvas.current?.style.removeProperty('--tilt-y')}
+ function tilt(e){
+   if(!depth||e.pointerType==='touch'||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+   const r=e.currentTarget.getBoundingClientRect();
+   canvas.current?.style.setProperty('--tilt-x',((.5-(e.clientY-r.top)/r.height)*8).toFixed(2)+'deg');
+   canvas.current?.style.setProperty('--tilt-y',(((e.clientX-r.left)/r.width-.5)*12).toFixed(2)+'deg');
+ }
  const detail=nodeInfo[node];
  return <section id="home" className="console-hero" aria-label="Engineering console">
  <div className="console-shell">
  <div className="riyadh-backdrop" style={{backgroundImage:'url('+skyline+')'}} aria-hidden="true"/>
  <aside className="console-sidebar"><nav aria-label="Engineering console navigation">{sideLinks.map(([id,label,Icon])=><a key={id} href={'#'+id} className={activeSection===id||(id==='home'&&!activeSection)?'active':''}><Icon/><span>{label}</span></a>)}</nav></aside>
- <div className="console-intro"><p className="intro-name"><span/>Rayan Albalawi</p><h1>Networks.<br/><span>Designed to</span><br/><strong>connect.</strong></h1><p className="intro-role">Network &amp; Infrastructure Engineer</p><p className="intro-description">Designing, building and troubleshooting resilient, secure enterprise networks.</p><button className="btn console-cta" onClick={onExplore}><FiTerminal/><span>Explore lab</span><FiArrowRight/></button></div>
- <div className="network-stage">
- <div className="network-caption"><span><i/> Logical lab topology</span><button onClick={()=>setNode('overview')} className="reset-topology" aria-label="Reset topology to overview">Overview <FiArrowUpRight/></button></div>
- <div className="network-canvas">
+ <div className="console-intro"><p className="intro-name"><span/>Rayan Albalawi</p><h1>Networks.<br/><span>Designed to</span><br/><strong>connect.</strong></h1><p className="intro-role">Network &amp; Infrastructure Engineer</p><p className="intro-description">Designing, building, and troubleshooting secure, resilient enterprise networks.</p><button className="btn console-cta" onClick={onExplore}><FiTerminal/><span>Explore lab</span><FiArrowRight/></button></div>
+ <div className={'network-stage'+(depth?' depth-mode':'')} onPointerMove={tilt} onPointerLeave={resetTilt}>
+ <div className="network-caption"><span><i/> Logical lab topology</span><div className="topology-actions"><button className="depth-toggle" aria-pressed={depth} onClick={()=>{resetTilt();setDepth(v=>!v)}}><FiBox/> {depth?'2D view':'3D view'}</button><button onClick={()=>setNode('overview')} className="reset-topology" aria-label="Reset topology to overview">Overview <FiArrowUpRight/></button></div></div>
+ <div className="network-canvas" ref={canvas}><div className="depth-grid" aria-hidden="true"/>
  <img src={map} className="map-texture" alt="" aria-hidden="true"/>
  <LinkPaths/>
  <SiteNode id="hq" label="HQ (Headquarters)" image={racks} active={node==='hq'} onChoose={setNode}><span><FiServer/>Servers</span><span><FiCpu/>Core</span><span><FiGrid/>Distribution</span></SiteNode>
