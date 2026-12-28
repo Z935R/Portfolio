@@ -19,7 +19,9 @@ The Vite base path remains `/Portfolio/` for GitHub Pages. Publishing is separat
 
 - `src/portfolioData.js`: project case studies, experience, expertise, achievements and public contact links.
 - `src/App.jsx`: accessible responsive navigation, project filtering and case-study dialogs.
-- `src/index.css` and `src/App.css`: approved RAYAN KSA brand colors and responsive layout.
+- `src/NetworkConsole.jsx`: interactive logical lab topology, component inspector, illustrative CLI samples and animated links.
+- `src/assets/console/`: illustrative, generated visual assets (Riyadh skyline, night-time field operations, project and equipment images). These visuals are not photographs of Rayan or employer sites.
+- `src/index.css` and `src/App.css`: approved green RAYAN KSA brand colors and responsive engineering-console layout.
 - `src/assets/brand/`: approved vector identity, locally served Space Grotesk fonts and OFL license.
 - The original project photographs remain in `assets/images/`, imported using Vite.
 

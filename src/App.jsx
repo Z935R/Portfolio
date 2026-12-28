@@ -1,7 +1,12 @@
 import { useState, useEffect, useRef } from 'react';
-import { FiArrowUpRight, FiArrowRight, FiMenu, FiX, FiGithub, FiLinkedin, FiMail, FiMapPin, FiServer, FiShield, FiTerminal, FiGrid, FiLayers, FiCheckCircle, FiActivity, FiCpu, FiAward, FiChevronRight, FiLink2, FiCloud, FiGlobe, FiCopy } from 'react-icons/fi';
+import { FiArrowUpRight, FiArrowRight, FiMenu, FiX, FiGithub, FiLinkedin, FiMail, FiMapPin, FiServer, FiShield, FiTerminal, FiGrid, FiLayers, FiCheckCircle, FiActivity, FiCpu, FiAward, FiChevronRight, FiLink2, FiCloud, FiGlobe, FiCopy, FiClock, FiTool, FiBriefcase } from 'react-icons/fi';
 import logo from './assets/brand/mark.svg';
-import fullLogo from './assets/brand/full.svg';
+import wordmark from './assets/brand/wordmark.svg';
+import NetworkConsole from './NetworkConsole';
+import fieldImage from './assets/console/field.webp';
+import rackImage from './assets/console/racks.webp';
+import rootiqImage from './assets/console/fiber.webp';
+import hospitalImage from './assets/console/hospital.webp';
 import { contacts, projects, experience, skills, achievements, leadership } from './portfolioData';
 import './App.css';
 
@@ -24,9 +29,9 @@ function Architecture({compact=false}) {
   </div>;
 }
 function ProjectVisual({project}) {
+  if(project.id==='rootiq') return <img className="project-photo" src={rootiqImage} alt="Illustrative enterprise network cabling" loading="lazy"/>;
+  if(project.id==='phc') return <img className="project-photo" src={hospitalImage} alt="Illustrative healthcare building" loading="lazy"/>;
   if(project.image) return <img className="project-photo" src={photo(project.image)} alt={project.title+' project photo'} loading="lazy"/>;
-  if(project.id==='rootiq') return <div className="project-graphic discovery"><div className="discovery-center"><FiGrid/><span>RootIQ</span></div><div className="discovery-network"><span>CDP</span><span>LLDP</span><span>VLAN</span></div><div className="discovery-bottom"><i/><i/><i/><i/><i/><i/></div></div>;
-  if(project.id==='phc') return <div className="project-graphic phc"><div className="graphic-heading"><FiActivity/> NETWORK STABILITY</div><div className="network-before"><span>Loops</span><span>Conflicts</span></div><FiArrowRight className="transform-arrow"/><div className="network-after"><FiCheckCircle/> Segmented LAN</div></div>;
   const Icon=project.category==='Academic'?FiCpu:FiAward;
   return <div className="project-graphic plain"><Icon/><span>{project.title}</span></div>;
 }
@@ -57,50 +62,40 @@ function App(){
     catch {window.location.href='mailto:'+contacts.email}
   }
   const shown=projects.filter(p=>p.id!=='hybrid' && (filter==='All'||p.category===filter));
-  const visible=showArchive||filter!=='All'?shown:shown.slice(0,4);
+  const visible=showArchive||filter!=='All'?shown:shown.filter(p=>!['rootiq','phc'].includes(p.id)).slice(0,4);
+  const featuredProjects=[{p:projects.find(p=>p.id==='rootiq'),image:rootiqImage,icon:FiServer},{p:projects.find(p=>p.id==='phc'),image:hospitalImage,icon:FiActivity},{p:projects[0],image:rackImage,icon:FiCloud}];
   return <div className="site">
     <a href="#main-content" className="skip">Skip to main content</a>
     <header className="site-header">
       <div className="wrap nav">
-        <a className="brand" href="#home" aria-label="Rayan KSA home"><img src={logo} alt=""/><span>RAYAN<span className="brand-accent"> KSA</span></span></a>
+        <a className="brand" href="#home" aria-label="Rayan KSA home"><img className="brand-symbol" src={logo} alt=""/><img className="brand-wordmark" src={wordmark} alt="RAYAN KSA — Saudi Mind. Global Vision."/></a>
         <nav aria-label="Main navigation" className={menu?'navlinks open':'navlinks'}>
-          {sections.map(s=><a href={'#'+s.id} key={s.id} className={active===s.id?'active':''} onClick={()=>setMenu(false)}>{s.label}</a>)}
+          {sections.map(s=><a href={'#'+s.id} key={s.id} className={active===s.id?'active':''} onClick={()=>setMenu(false)}>{s.label}</a>)}<a href="#contact" className="mobile-contact" onClick={()=>setMenu(false)}>Contact</a>
         </nav>
-        <div className="nav-actions"><a className="header-contact" href="#contact" onClick={()=>setMenu(false)}>Get in touch <FiArrowUpRight/></a><button className="menu-button" aria-label={menu?'Close menu':'Open menu'} aria-expanded={menu} onClick={()=>setMenu(!menu)}>{menu?<FiX/>:<FiMenu/>}</button></div>
+        <div className="nav-actions"><a className="header-contact" href="#contact" onClick={()=>setMenu(false)}><FiMail/> Contact</a><button className="menu-button" aria-label={menu?'Close menu':'Open menu'} aria-expanded={menu} onClick={()=>setMenu(!menu)}>{menu?<FiX/>:<FiMenu/>}</button></div>
       </div>
     </header>
     <main id="main-content">
-      <section id="home" className="hero">
-        <div className="wrap hero-inner">
-          <div className="hero-copy">
-            <div className="hero-context"><span className="presence-dot"/> Network & Infrastructure</div>
-            <h1>Rayan<br/> <span>Albalawi.</span></h1>
-            <p className="hero-role">Network & Infrastructure Engineer</p>
-            <p className="hero-text">I design, operate and troubleshoot network infrastructure — from hospital data centers to multi-site enterprise and hybrid cloud environments.</p>
-            <div className="hero-actions"><a href="#work" className="btn primary">Explore my work <FiArrowRight/></a><a href="#contact" className="btn secondary">Contact me <FiArrowUpRight/></a></div>
-            <div className="hero-meta"><span><FiMapPin/> Saudi Arabia</span><span className="meta-divider"/><span>CCNA certified</span><a href={contacts.github} target="_blank" rel="noreferrer" aria-label="Github"><FiGithub/></a><a href={contacts.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn"><FiLinkedin/></a></div>
-          </div>
-          <div className="hero-identity"><div className="identity-inner"><img src={fullLogo} alt="RAYAN KSA — Saudi Mind. Global Vision."/><div className="identity-rule"/><span>عقل سعودي، ورؤية عالمية</span></div><div className="identity-corner top"/><div className="identity-corner bottom"/></div>
-        </div>
-        <div className="wrap metrics" aria-label="Professional experience scope">
-          <div><b>7</b><span>Hospital data centers</span></div><div><b>100<span>+</span></b><span>Switches in regional inventory</span></div><div><b>30<span>+</span></b><span>Routers in regional inventory</span></div><div><b>14</b><span>Firewalls in regional inventory</span></div>
-        </div>
-      </section>
-      <section id="work" className="section wrap">
-        <div className="section-heading"><div><span className="eyebrow">Selected engineering work</span><h2>Projects.</h2></div><p>Hands-on infrastructure, network automation and ideas tested in real labs.</p></div>
-        <article className="featured">
-          <div className="feature-copy"><div className="feature-flags"><span className="status"><i/> In progress</span><span>2026</span></div><h3>Hybrid Enterprise<br/>Network Infrastructure</h3><p>Designing a resilient, multi-site enterprise network and extending it into AWS through a secure hybrid cloud architecture.</p>
-          <div className="feature-list"><span><FiCheckCircle/> Layer 2 / Layer 3 design</span><span><FiCheckCircle/> HSRP and multi-area OSPF</span><span><FiActivity/> AWS / FortiGate integration</span><span><FiTerminal/> Monitoring and automation</span></div>
-          <div className="tags">{projects[0].tags.map(t=><span key={t}>{t}</span>)}</div><button onClick={e=>openProject(projects[0],e)} className="text-link">Explore case study <FiArrowUpRight/></button></div><Architecture/>
-        </article>
+      <NetworkConsole onExplore={e=>openProject(projects[0],e)} activeSection={active}/>
+      <section id="work" className="section wrap work-section">
+        <div className="selected-heading"><h2>Selected projects</h2><p>Real engineering work focused on enterprise networking and infrastructure.</p></div>
+        <div className="selected-projects">{featuredProjects.map(({p,image,icon:Icon})=><button key={p.id} className="selected-project" onClick={e=>openProject(p,e)} style={{'--project-image':'url('+image+')'}}><span className="selected-image"/><span className="selected-content"><Icon/><strong>{p.id==='hybrid'?'Hybrid Cloud':p.title}</strong><span>{p.sub}</span></span><span className="project-arrow"><FiArrowRight/></span></button>)}</div>
+        <div className="section-heading project-section-heading"><div><h2>Project archive</h2></div><p>Explore infrastructure, innovation and academic projects.</p></div>
         <div className="projects-toolbar"><h3>More projects</h3><div className="filters" role="group" aria-label="Filter projects">{allFilters.map(f=><button key={f} className={filter===f?'chosen':''} aria-pressed={filter===f} onClick={()=>{setFilter(f);setShowArchive(false)}}>{f}</button>)}</div></div>
         <div className="project-grid">{visible.map(p=><article className="project-card" key={p.id}><ProjectVisual project={p}/><div className="project-body"><div className="project-label"><span>{p.category}</span><span>{p.status}</span></div><h3>{p.title}</h3><p>{p.sub}</p><div className="tags">{p.tags.slice(0,4).map(t=><span key={t}>{t}</span>)}</div><button className="text-link" onClick={e=>openProject(p,e)}>View project <FiArrowUpRight/></button></div></article>)}</div>
         {filter==='All'&&shown.length>4&&<button className="archive-btn" onClick={()=>setShowArchive(!showArchive)}>{showArchive?'Show fewer projects':'View all '+shown.length+' projects'} <FiChevronRight/></button>}
       </section>
       <section id="experience" className="section experience-section">
-        <div className="wrap"><div className="section-heading"><div><span className="eyebrow">Professional journey</span><h2>Experience.</h2></div><p>Field engineering, infrastructure operations and technical education.</p></div>
-        <div className="experience-layout"><div className="timeline">{experience.map((x,i)=><article className="timeline-item" key={x.title}><div className="timeline-dot"/><span className="timeline-date">{x.date}</span><h3>{x.title}</h3><p className="company">{x.company}</p><span className="context">{x.context}</span><ul>{x.points.map(p=><li key={p}>{p}</li>)}</ul></article>)}</div>
-        <aside className="education-panel"><div className="panel-icon"><FiAward/></div><span className="eyebrow">Education</span><h3>B.Sc. Information<br/>Technology</h3><p>University of Tabuk<br/>Graduated Jan 2026</p><div className="gpa"><b>4.28<span>/5.00</span></b><span>GPA · Second Class Honors</span></div><div className="edu-rule"/><h4>Certifications</h4><div className="cert"><div><strong>CCNA</strong><span>Cisco · 200-301</span></div><FiCheckCircle/></div><div className="cert"><div><strong>Fortinet NSE 3</strong><span>Fortinet</span></div><FiCheckCircle/></div><div className="cert"><div><strong>AWS & MCIT</strong><span>Cloud training program</span></div><FiCheckCircle/></div><div className="edu-rule"/><h4>Currently studying</h4><div className="learning"><span>CCNP ENCOR</span><span>Fortinet NSE 4</span></div></aside></div></div>
+        <div className="wrap">
+        <div className="section-heading"><div><h2>Experience<span>.</span></h2></div><p>Field engineering, infrastructure operations and technical education.</p></div>
+        <article className="field-feature">
+          <img className="field-image" src={fieldImage} alt="Illustration of a night-shift network technician troubleshooting data-center equipment" loading="lazy"/>
+          <div className="field-copy"><span className="field-overline"><FiClock/> 24/7 on-call operations</span><h3>When the network<br/>can't go down.</h3><p className="field-role">Network Technician <span>· MIS</span></p><p className="field-context">Al Moammar Information Systems<br/>Al Jouf Health Cluster · Feb 2026 – Present</p><p>Supporting critical healthcare infrastructure across seven hospital data centers, responding to incidents and restoring connectivity in the field — whenever the call comes.</p><div className="field-tags"><span><FiTool/> Incident response</span><span><FiServer/> Data center operations</span><span><FiActivity/> Troubleshooting</span></div></div>
+          <span className="field-illustration">Illustrative field operations image</span>
+        </article>
+        <div className="work-scope" aria-label="Regional infrastructure inventory"><div><FiClock/><strong>24/7</strong><span>On-call availability</span></div><div><FiServer/><strong>7</strong><span>Hospital data centers</span></div><div><FiGrid/><strong>100+</strong><span>Regional switches</span></div><div><FiGlobe/><strong>30+</strong><span>Regional routers</span></div><div><FiShield/><strong>14</strong><span>Regional firewalls</span></div></div>
+        <div className="experience-layout"><div className="timeline"><article className="timeline-item current-role"><div className="timeline-dot"/><span className="timeline-date">{experience[0].date}</span><h3>Field responsibilities</h3><p className="company">{experience[0].company}</p><ul>{experience[0].points.map(p=><li key={p}>{p}</li>)}<li>Respond to urgent network incidents on an on-call basis, including remote-site visits and cross-vendor troubleshooting.</li></ul></article>{experience.slice(1).map(x=><article className="timeline-item" key={x.title}><div className="timeline-dot"/><span className="timeline-date">{x.date}</span><h3>{x.title}</h3><p className="company">{x.company}</p><span className="context">{x.context}</span><ul>{x.points.map(p=><li key={p}>{p}</li>)}</ul></article>)}</div>
+        <aside className="education-panel"><div className="panel-icon"><FiAward/></div><span className="eyebrow">Education</span><h3>B.Sc. Information<br/>Technology</h3><p>University of Tabuk<br/>Graduated Jan 2026</p><div className="gpa"><b>4.28<span>/5.00</span></b><span>GPA · Second Class Honors</span></div><div className="edu-rule"/><h4>Certifications</h4><div className="cert"><div><strong>CCNA</strong><span>Cisco · 200-301</span></div><FiCheckCircle/></div><div className="cert"><div><strong>Fortinet NSE 3</strong><span>Fortinet</span></div><FiCheckCircle/></div><div className="cert"><div><strong>AWS &amp; MCIT</strong><span>Cloud training program</span></div><FiCheckCircle/></div><div className="edu-rule"/><h4>Currently studying</h4><div className="learning"><span>CCNP ENCOR</span><span>Fortinet NSE 4</span></div></aside></div></div>
       </section>
       <section id="expertise" className="section wrap">
         <div className="section-heading"><div><span className="eyebrow">Technical capability</span><h2>Expertise.</h2></div><p>Production experience and ongoing hands-on technical development.</p></div>
@@ -113,7 +108,7 @@ function App(){
       </div></section>
       <section id="contact" className="section wrap contact"><div className="contact-main"><span className="eyebrow">Get in touch</span><h2>Let's build<br/><span>what connects.</span></h2><p>Open to networking and infrastructure engineering opportunities in Riyadh, and conversations about enterprise networks, cloud and automation.</p><div className="contact-email"><a href={'mailto:'+contacts.email}><FiMail/> {contacts.email}</a><button aria-label="Copy email address" onClick={copyEmail}><FiCopy/>{copied?'Copied':'Copy'}</button></div></div><div className="contact-links"><a href={contacts.linkedin} target="_blank" rel="noreferrer"><FiLinkedin/><div><b>LinkedIn</b><span>Professional network</span></div><FiArrowUpRight/></a><a href={contacts.github} target="_blank" rel="noreferrer"><FiGithub/><div><b>GitHub</b><span>Projects and repositories</span></div><FiArrowUpRight/></a><a href={'tel:'+contacts.phone}><FiLink2/><div><b>Phone</b><span>+966 53 625 0994</span></div><FiArrowUpRight/></a></div></section>
     </main>
-    <footer className="footer"><div className="wrap footer-inner"><a className="brand" href="#home"><img src={logo} alt=""/><span>RAYAN<span className="brand-accent"> KSA</span></span></a><div>SAUDI MIND. GLOBAL VISION.</div><span>© {new Date().getFullYear()} Rayan Albalawi</span></div></footer>
+    <footer className="footer"><div className="wrap footer-inner"><a className="brand" href="#home"><img className="brand-symbol" src={logo} alt=""/><img className="brand-wordmark" src={wordmark} alt="RAYAN KSA"/></a><div>SAUDI MIND. GLOBAL VISION.</div><span>© {new Date().getFullYear()} Rayan Albalawi</span></div></footer>
     <dialog ref={dialog} className="project-dialog" onCancel={e=>{e.preventDefault();closeProject()}} onClick={e=>{if(e.target===dialog.current)closeProject()}} aria-labelledby="dialog-title">
       {selected&&<div className="dialog-content"><div className="dialog-top"><span>{selected.category} · {selected.date}</span><button onClick={closeProject} aria-label="Close project"><FiX/></button></div><span className="status"><i/> {selected.status}</span><h2 id="dialog-title">{selected.title}</h2><p className="dialog-sub">{selected.sub}</p>{selected.id==='hybrid'?<Architecture compact/>:selected.image?<img src={photo(selected.image)} alt={selected.title+' project photo'} className="dialog-photo"/>:null}<p>{selected.description}</p><h3>What I worked on</h3><ul>{selected.highlights.map(h=><li key={h}>{h}</li>)}</ul><h3>Outcome</h3><p>{selected.outcome}</p><div className="tags">{selected.tags.map(t=><span key={t}>{t}</span>)}</div><button className="btn secondary" onClick={closeProject}>Back to portfolio <FiArrowRight/></button></div>}
     </dialog>
