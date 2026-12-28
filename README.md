@@ -13,7 +13,7 @@ npm run build
 npm run preview
 ```
 
-The Vite base path remains `/Portfolio/` for GitHub Pages. Publishing is separate from reviewing the source; `npm run deploy` updates the existing `gh-pages` site.
+The Vite base is relative (`./`) so the compiled site works at the custom domain root and under a GitHub project path. The live site is https://rayanksa.tech/. In GitHub Settings → Pages, select Deploy from a branch → `gh-pages` → `/ (root)`. Do not deploy uncompiled source from `main`. `npm run deploy` builds and publishes `dist/` to `gh-pages`; `public/CNAME` preserves the custom domain and `.nojekyll` disables Jekyll processing.
 
 ## Content & branding
 
